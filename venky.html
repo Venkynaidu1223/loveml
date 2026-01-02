@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PUT to Flask API</title>
+  <style>
+    body { font-family: sans-serif; max-width: 680px; margin: 40px auto; }
+    label { display:block; margin-top:12px; }
+    input, textarea { width:100%; padding:8px; }
+    button { margin-top:16px; padding:10px 16px; }
+    pre { background:#f4f4f4; padding:12px; }
+  </style>
+</head>
+<body>
+  <h1>Update Captain (PUT)</h1>
+
+  <label>Team code (e.g., CSK)</label>
+  <input id="team" value="CSK"/>
+
+  <label>New captain name</label>
+  <input id="captain" value="New Captain"/>
+
+  <button id="sendBtn">Send PUT</button>
+
+  <h2>Response</h2>
+  <pre id="out"></pre>
+
+  <script>
+    const baseUrl = "https://<codespace-id>-8000.app.github.dev"; // e.g. https://<codespace-id>-8000.app.github.dev
+
+    document.getElementById('sendBtn').addEventListener('click', async () => {
+      const team = document.getElementById('team').value.trim();
+      const captain = document.getElementById('captain').value.trim();
+      const out = document.getElementById('out');
+
+      if (!team || !captain) {
+        out.textContent = "Please enter both team and captain.";
+        return;
+      }
+
+      try {
+        const url = `${baseUrl}/team/${encodeURIComponent(team)}`;
+        // Payload in YOUR current design -> { "CSK": "New Captain" }
+        const payload = {};
+        payload[team] = captain;
+
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        // Try JSON first; if not JSON, read text
+        let text;
+        const ct = res.headers.get('Content-Type') || '';
+        if (ct.includes('application/json')) {
+          const data = await res.json();
+          text = JSON.stringify(data, null, 2);
+        } else {
+          text = await res.text();
+        }
+
+        out.textContent = `Status: ${res.status}\n\n${text}`;
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
